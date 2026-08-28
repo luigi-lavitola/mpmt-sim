@@ -201,17 +201,6 @@ int main(int argc, char** argv) {
       }
     }
 
-    daq_inter->SetChangeConfigFunc([](std::string json) -> bool {
-      try {
-        ApplyMssConfig(*mss_client, *daq_inter, json);
-        return true;
-      } catch (const std::exception& e) {
-        daq_inter->SendLog(std::string("mss: config apply failed: ") + e.what(),
-                           LogLevel::Error);
-        return false;
-      }
-    });
-
     // The read-back counterpart to ChangeConfig - builds fresh from mss's
     // live state (see MSSIntegration.h's BuildMssConfigSnapshot) rather
     // than caching whatever was last applied. Registers as both an
@@ -255,14 +244,27 @@ int main(int argc, char** argv) {
     // one by one, so a node that does not subscribe simply never starts or
     // stops with the run - which is where producer.cpp stands today.
     //
-    // Of the four alerts a run start sends, the framework already handles
-    // two: LoadConfig fetches this device's resolved configuration into
-    // m_local_config by itself, and ChangeConfig calls the callback set
-    // through SetChangeConfigFunc above. RunStop only needs the hook below.
-    // RunStart has no hook at all, so it is subscribed by hand.
-    daq_inter->AlertSubscribe("RunStart", [](const char*, const char*) -> bool {
+    // No RunStart alert on the wire (see electronicstemplate/Marcus's
+    // middleman commit e0adff2d) - ChangeConfig alone does stop (if
+    // running) -> apply config -> start, mirroring
+    // m-pmt-daq-interface/src/Functions.cpp::ChangeConfig. Registered here,
+    // regardless of --disable-mss, so a config-less run still starts/stops.
+    daq_inter->SetChangeConfigFunc([](std::string json) -> bool {
+      if (taking_data) SetTakingData(false, "Stopped");
+
+      bool ok = true;
+      if (mss_client) {
+        try {
+          ApplyMssConfig(*mss_client, *daq_inter, json);
+        } catch (const std::exception& e) {
+          daq_inter->SendLog(std::string("mss: config apply failed: ") + e.what(),
+                             LogLevel::Error);
+          ok = false;
+        }
+      }
+
       SetTakingData(true, "Running");
-      return true;
+      return ok;
     });
 
     // SetRunStopFunc also clears the cached base/runmode config ids, so the
