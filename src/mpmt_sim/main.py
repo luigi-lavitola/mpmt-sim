@@ -24,6 +24,7 @@ import os
 from mpmt_mss.rpc import RPCRuntime, create_app
 from mpmt_mss.runcontrol.fpga import FPGA
 from mpmt_mss.feb import FEBManager, ModbusConfig
+from mpmt_mss.monitoring import Monitoring
 
 from mpmt_sim import fake_uio
 from mpmt_sim.fake_sensors import SimHouseKeeping
@@ -49,12 +50,14 @@ febmgr = FEBManager(ModbusConfig(mode="tcp", host=FEB_HOST))
 
 fpga = FPGA(UIO_PATH)
 hk = SimHouseKeeping()
+monitoring = Monitoring(febmgr, fpga, hk)
 
 runtime = RPCRuntime()
 
 runtime.register_service("fpga", fpga)
 runtime.register_service("sensors", hk)
 runtime.register_service("febmgr", febmgr)
+runtime.register_service("monitoring", monitoring)
 
 app = create_app(runtime)
 
