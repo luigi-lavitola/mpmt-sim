@@ -194,7 +194,8 @@ int main(int argc, char** argv) {
     std::string mss_config_json;
     if (daq_inter->GetDeviceConfig(mss_config_json, -1) && !mss_config_json.empty()) {
       try {
-        ApplyMssConfig(*mss_client, *daq_inter, mss_config_json);
+        std::vector<int> enabled_pmt_channels;  // unused here, no prepareForRun in the simulator
+        ApplyMssConfig(*mss_client, *daq_inter, mss_config_json, enabled_pmt_channels);
       } catch (const std::exception& e) {
         daq_inter->SendLog(std::string("mss: initial config apply failed: ") + e.what(),
                            LogLevel::Error);
@@ -255,7 +256,8 @@ int main(int argc, char** argv) {
       bool ok = true;
       if (mss_client) {
         try {
-          ApplyMssConfig(*mss_client, *daq_inter, json);
+          std::vector<int> enabled_pmt_channels;  // unused here, no prepareForRun in the simulator
+          ApplyMssConfig(*mss_client, *daq_inter, json, enabled_pmt_channels);
         } catch (const std::exception& e) {
           daq_inter->SendLog(std::string("mss: config apply failed: ") + e.what(),
                              LogLevel::Error);
