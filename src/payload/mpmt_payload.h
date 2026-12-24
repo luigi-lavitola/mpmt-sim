@@ -15,7 +15,7 @@
 //             [26:22] channel         (5)   sub-PMT id, 0..18
 //             [21:19] channel status  (3)   b0 PLL locked, b1 HV, b2 rate ok
 //             [18:4]  timestamp bits 29..15 (15)
-//             [3:0]   length          (4)   number of subhits
+//             [3:0]   length          (4)   extra subhits beyond the mandatory one
 //
 //     subhit  [31:30] 0b00 tag
 //             [29:15] timestamp bits 14..0  (15)

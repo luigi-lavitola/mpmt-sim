@@ -73,7 +73,7 @@ int main() {
     if (hit.channel > MAX_CHANNEL) framing_ok = false;
     if (hit.adc > 0xFFF) adc_in_range = false;
     if (hit.status != 0b111) status_healthy = false;
-    if (hit.length != 1) framing_ok = false;
+    if (hit.length != 0) framing_ok = false;
     if (hits > 0 && hit.timestamp <= previous_timestamp) timestamps_increase = false;
     previous_timestamp = hit.timestamp;
 

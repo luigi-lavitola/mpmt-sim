@@ -68,7 +68,7 @@ size_t PayloadGenerator::WritePmtHit(uint32_t* buffer) {
               Field(channel, 22, 5) |
               Field(status, 19, 3) |
               Field(static_cast<uint32_t>((ts >> 15) & 0x7FFF), 4, 15) |
-              Field(1, 0, 4);            // one subhit, always
+              Field(0, 0, 4);
 
   buffer[1] = Field(TAG_SUBHIT, 30, 2) |
               Field(static_cast<uint32_t>(ts & 0x7FFF), 15, 15) |

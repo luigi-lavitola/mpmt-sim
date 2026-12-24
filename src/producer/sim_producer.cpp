@@ -314,6 +314,7 @@ int main(int argc, char** argv) {
     // recycle its DMA buffer ids.
     uint32_t* words = new uint32_t[kBlockWords];
     const size_t written = generator.Fill(words, kBlockWords);
+    for (size_t i = 0; i < written; ++i) words[i] = __builtin_bswap32(words[i]);
 
     // Short-fill the tail rather than send uninitialised words: Fill never
     // splits an event, so the last few words of a block can be unused.
