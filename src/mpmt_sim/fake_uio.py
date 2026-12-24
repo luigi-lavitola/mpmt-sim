@@ -57,7 +57,7 @@ HEALTHY_STATUS = STATUS_PLL_LOCKED | STATUS_CABLE_1_FOUND | STATUS_CABLE_1_OK
 # Plausible constants for the read-only firmware identity registers. These
 # are arbitrary but well-formed: they exist so the monitoring payload has
 # the right shape, not because they describe any real bitstream.
-FW_DATE_AND_FAULTS = 0x20260115
+FW_DATE_AND_FAULTS = 0x20260114
 FW_TIME = 0x00120000
 FW_SHA = 0x5A1B3C4D
 FW_VERSION = 0x00010004
@@ -135,7 +135,9 @@ class Animator:
                 self._write(regs, REG_TR32_COUNT, tr32)
                 self._write(regs, REG_DEADTIME, random.randint(1000, 5000))
                 self._write(regs, REG_FIFO_WORD_COUNT, random.randint(0, 4096))
-                self._write(regs, REG_HOUSEKEEPING, random.randint(0, 0xFFFF))
+                temperature = int(random.uniform(34.0, 36.0) * 100)
+                humidity = int(random.uniform(18.0, 22.0) * 100)
+                self._write(regs, REG_HOUSEKEEPING, (temperature << 12) | humidity)
 
                 for channel in range(RATE_CHANNELS):
                     rates[channel] += random.uniform(-60, 60)
