@@ -62,7 +62,9 @@ services:
     # here on first run, and each node must keep its own.
     volumes:
       - ./nodes/MPMT001:/opt/node
-    networks: [mpmt-net]
+    networks:
+      mpmt-net:
+        ipv4_address: 172.30.100.1
 
   ############################ MPMT002 ############################
 
@@ -103,7 +105,9 @@ services:
     depends_on: [mpmt002-mss]
     volumes:
       - ./nodes/MPMT002:/opt/node
-    networks: [mpmt-net]
+    networks:
+      mpmt-net:
+        ipv4_address: 172.30.100.2
 
 networks:
   mpmt-net:
