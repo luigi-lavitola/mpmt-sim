@@ -9,6 +9,7 @@ transport is pointed here instead of /dev/ttyPS1.
 Register layout follows what the real channel classes read and write:
 
   PMT (slaves 1..19, see FEBManager.configure)
+    coil 1    HV enable            off at power-up, setpoint is chased only when on
     6         status word          0=UP 1=DOWN 2=RUP 3=RDN 4=TUP 5=TDN 6=TRIP
     0x07      temperature          high byte = degrees, low byte = 1/1000 ths
     0x23      rate ramp up
@@ -70,6 +71,7 @@ REG_LED_BIAS_DAC = 40003
 REG_LED_BIAS_ADC = 40004
 
 DEFAULT_SETPOINT = 1000       # volts, within the 25..1500 range mss enforces
+COIL_HV_ENABLE = 1
 RAMP_VOLTS_PER_STEP = 40      # how fast simulated HV chases its setpoint
 
 
@@ -137,7 +139,8 @@ def build_context():
 
     for slave in PMT_SLAVES:
         block = ModbusSequentialDataBlock(1, [0] * PMT_REGISTER_COUNT)
-        slaves[slave] = ModbusSlaveContext(hr=block)
+        coils = ModbusSequentialDataBlock(1, [False] * 8)
+        slaves[slave] = ModbusSlaveContext(hr=block, co=coils)
         models[slave] = PMTModel(slave)
 
         slaves[slave].setValues(3, REG_HV_SETPOINT, [DEFAULT_SETPOINT])
@@ -164,7 +167,8 @@ def animate(context, models, stop_event, period=1.0):
             ctx = context[slave]
 
             # A setpoint written by mss is picked up here on the next tick.
-            model.setpoint = ctx.getValues(3, REG_HV_SETPOINT, 1)[0]
+            hv_enabled = ctx.getValues(1, COIL_HV_ENABLE, 1)[0]
+            model.setpoint = ctx.getValues(3, REG_HV_SETPOINT, 1)[0] if hv_enabled else 0
 
             status, voltage, current, temperature = model.step()
 
